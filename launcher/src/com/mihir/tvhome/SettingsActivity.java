@@ -55,7 +55,8 @@ public class SettingsActivity extends Activity {
     // {key, glyph, title}
     private static final String[][] SECTIONS = {
             {"look", "◐", "Look & photos"}, {"weather", "☁︎", "Weather"}, {"calendar", "▦", "Calendar"},
-            {"fantasy", "◎", "Fantasy scoreboard"}, {"quick", "◉", "Quick buttons"}, {"music", "♪", "Now playing"},
+            {"fantasy", "◎", "Fantasy scoreboard"}, {"quick", "◉", "Quick buttons"}, {"guest", "▣", "Guest Wi-Fi"},
+            {"music", "♪", "Now playing"},
             {"idle", "◷", "Smart idle"}, {"updates", "↑", "Updates"}, {"tv", "⚙", "TV settings"}, {"about", "ⓘ", "About"}};
 
     private SharedPreferences prefs;
@@ -224,6 +225,7 @@ public class SettingsActivity extends Activity {
             case "calendar": p = this::calendarPage; break;
             case "fantasy": p = this::fantasyPage; break;
             case "quick": p = this::quickPage; break;
+            case "guest": p = this::guestPage; break;
             case "music": p = this::musicPage; break;
             case "idle": p = this::idlePage; break;
             case "updates": p = this::updatesPage; break;
@@ -445,12 +447,65 @@ public class SettingsActivity extends Activity {
 
     private void quickPage() {
         String[][] buttons = {{"inputs", "Inputs", "HDMI inputs and Live TV"}, {"wifi", "Network", "Shows the network; opens network settings"},
+                {"guest", "Guest Wi-Fi", "A code guests scan with their phone to join your Wi-Fi"},
                 {"sleep", "Sleep timer", "Same as the remote's Sleep button: each press adds time"},
                 {"picture", "Picture", "Sony's picture modes and adjustments"}, {"screensaver", "Screensaver", "Starts Living Decor now"}};
         for (String[] b : buttons) {
             toggle(b[1], b[2], Home.quickButton(this, b[0]), on -> prefs.edit().putBoolean("qb_" + b[0], on).apply());
         }
         note("Settings is always there: it opens this page.");
+    }
+
+    private void guestPage() {
+        String ssid = GuestWifi.ssid(this);
+        boolean open = GuestWifi.isOpen(this);
+        link("Network name", "The Wi-Fi guests join: your guest network, if you have one", ssid.isEmpty() ? "Not set" : ssid,
+                () -> open(this::guestNamePage));
+        if (!open) {
+            link("Password", "Kept only on this TV, never in the project", GuestWifi.password(this).isEmpty() ? "Not set" : "••••••••",
+                    () -> open(this::guestPasswordPage));
+        }
+        choice("Security", "WPA2 / WPA3 fits almost every home network", new String[]{"WPA2 / WPA3", "WPA3 only", "None (open)"},
+                new String[]{"wpa", "sae", "open"}, GuestWifi.security(this), v -> prefs.edit().putString("guest_security", v).apply());
+        if (!open) {
+            toggle("Show the password", "Next to the code, for anyone who'd rather type it", GuestWifi.showPassword(this),
+                    on -> prefs.edit().putBoolean("guest_show_password", on).apply());
+        }
+        link("Show the code", GuestWifi.ready(this) ? "What guests see" : "Add the network name and password first", null, () -> {
+            if (dirty) Home.changed(this);
+            startActivity(new Intent(this, MainActivity.class).putExtra("guest_wifi", true));
+        });
+        note("Typing with the remote is slow: the remote in the Google TV or Google Home app on your phone has a keyboard.");
+    }
+
+    private void guestNamePage() {
+        pageTitle.setText("Network name");
+        EditText box = input(GuestWifi.ssid(this), "Exactly as phones show it");
+        box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        box.setOnEditorActionListener((v, action, e) -> {
+            prefs.edit().putString("guest_ssid", box.getText().toString()).apply();
+            dirty = true;
+            showSection(section);
+            focusRow(0);
+            return true;
+        });
+        note("Capitals and spaces count: type it the way it appears in a phone's Wi-Fi list, then OK.");
+        box.requestFocus();
+    }
+
+    private void guestPasswordPage() {
+        pageTitle.setText("Password");
+        EditText box = input(GuestWifi.password(this), "The Wi-Fi password");
+        box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        box.setOnEditorActionListener((v, action, e) -> {
+            prefs.edit().putString("guest_password", box.getText().toString()).apply();
+            dirty = true;
+            showSection(section);
+            focusRow(1);
+            return true;
+        });
+        note("Saved only on this TV. Capitals count. Press OK when it's in.");
+        box.requestFocus();
     }
 
     private void musicPage() {

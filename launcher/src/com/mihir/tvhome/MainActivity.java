@@ -309,6 +309,11 @@ public class MainActivity extends Activity {
         takeEspnLogin(intent);
         takeTestIntent(intent);
         checkForUpdate();
+        // Home settings > Guest Wi-Fi > Show the code.
+        if (intent.getBooleanExtra("guest_wifi", false)) {
+            intent.removeExtra("guest_wifi");
+            handler.postDelayed(() -> { if (resumed) showGuestWifi(); }, 400);
+        }
         // Home pressed while already home: jump back to the first dock app.
         stopMoving();
         if (popup != null) popup.dismiss();
@@ -491,24 +496,25 @@ public class MainActivity extends Activity {
         pillRow.removeAllViews();
         pills.clear();
         wifiPill = null;
-        if (Home.quickButton(this, "inputs")) addPill(pill("Inputs", "⇥", false), this::showInputs);
+        if (Home.quickButton(this, "inputs")) addPill(pill("Inputs", "⇥"), this::showInputs);
         if (Home.quickButton(this, "wifi")) {
-            wifiPill = pill("Wi-Fi", "◉", false);
+            wifiPill = pill("Wi-Fi", "◉");
             addPill(wifiPill, v -> launch(new Intent(Settings.ACTION_WIFI_SETTINGS)));
         }
-        if (Home.quickButton(this, "sleep")) addPill(pill("Sleep timer", "◷", true), v -> sleepTimer());
-        if (Home.quickButton(this, "picture")) addPill(pill("Picture", "◐", true), v -> launch(new Intent(Settings.ACTION_DISPLAY_SETTINGS)));
-        if (Home.quickButton(this, "screensaver")) addPill(pill("Screensaver", "✦", true), v -> screensaver());
+        if (Home.quickButton(this, "guest")) addPill(pill("Guest Wi-Fi", "▣"), v -> showGuestWifi());
+        if (Home.quickButton(this, "sleep")) addPill(pill("Sleep timer", "◷"), v -> sleepTimer());
+        if (Home.quickButton(this, "picture")) addPill(pill("Picture", "◐"), v -> launch(new Intent(Settings.ACTION_DISPLAY_SETTINGS)));
+        if (Home.quickButton(this, "screensaver")) addPill(pill("Screensaver", "✦"), v -> screensaver());
         String update = Updater.available(this);
-        if (update != null) addPill(pill("Update ready", "↑", true), v -> openSettings("updates"));
-        addPill(pill("Settings", "⚙", false), v -> openSettings(null));
+        if (update != null) addPill(pill("Update", "↑"), v -> openSettings("updates"));
+        addPill(pill("Settings", "⚙"), v -> openSettings(null));
         updateWifi();
         if (scroll != null) wireFocus();
     }
 
     private void addPill(TextView p, View.OnClickListener click) {
         p.setOnClickListener(click);
-        pillRow.addView(p, llp(-2, dp(30), dp(10), 0, 0, 0));
+        pillRow.addView(p, llp(-2, dp(30), dp(8), 0, 0, 0));
         pills.add(p);
     }
 
@@ -532,13 +538,95 @@ public class MainActivity extends Activity {
         else launch(new Intent(Settings.ACTION_DREAM_SETTINGS));
     }
 
-    /** A frosted button; a compact one shows just its symbol until it's focused. */
-    private TextView pill(String label, String glyph, boolean compact) {
+    /**
+     * The guest Wi-Fi card: a code phones join from with their camera, with the network and password
+     * beside it for anyone who'd rather type. Back or OK closes it.
+     */
+    private void showGuestWifi() {
+        if (popup != null) popup.dismiss();
+        View from = getCurrentFocus();
+        boolean ready = GuestWifi.ready(this);
+
+        LinearLayout card = new LinearLayout(this);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(24), dp(24), dp(36), dp(24));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(dp(28));
+        bg.setColor(0xFFF5F5F7);
+        card.setBackground(bg);
+        card.setElevation(dp(24));
+
+        LinearLayout info = new LinearLayout(this);
+        info.setOrientation(LinearLayout.VERTICAL);
+        TextView title = text(22, "sans-serif-medium", 0xFF111111);
+        info.addView(title);
+        TextView button = text(13, "sans-serif-medium", Color.WHITE);
+        if (ready) {
+            ImageView code = new ImageView(this);
+            Bitmap b = GuestWifi.code(this, dp(250));
+            code.setImageBitmap(b);
+            card.addView(code, llp(b.getWidth(), b.getHeight(), 0, 0, dp(28), 0));
+            title.setText("Join the Wi-Fi");
+            addDetail(info, "NETWORK", GuestWifi.ssid(this));
+            if (!GuestWifi.isOpen(this) && GuestWifi.showPassword(this)) addDetail(info, "PASSWORD", GuestWifi.password(this));
+            TextView hint = text(12, "sans-serif", 0xFF6E6E73);
+            hint.setText("Point your phone's camera at the code,\nthen tap the Wi-Fi name it shows.");
+            hint.setLineSpacing(dp(2), 1f);
+            info.addView(hint, llp(-2, -2, 0, dp(18), 0, 0));
+            button.setText("Done");
+        } else {
+            title.setText("Guest Wi-Fi isn't set up yet");
+            TextView hint = text(13, "sans-serif", 0xFF6E6E73);
+            hint.setText("Add your network name and password in\nHome settings > Guest Wi-Fi. They stay on this TV.");
+            hint.setLineSpacing(dp(2), 1f);
+            info.addView(hint, llp(-2, -2, 0, dp(10), 0, 0));
+            button.setText("Set up");
+        }
+        button.setGravity(Gravity.CENTER);
+        button.setPadding(dp(22), 0, dp(22), 0);
+        button.setFocusable(true);
+        GradientDrawable buttonBg = new GradientDrawable();
+        buttonBg.setCornerRadius(dp(18));
+        buttonBg.setColor(0xFF111111);
+        button.setBackground(buttonBg);
+        button.setOnFocusChangeListener((v, has) -> buttonBg.setColor(has ? 0xFF0A84FF : 0xFF111111));
+        info.addView(button, llp(-2, dp(36), 0, dp(20), 0, 0));
+        card.addView(info);
+
+        FrameLayout shade = new FrameLayout(this);
+        shade.setBackgroundColor(0xB3000000);
+        shade.addView(card, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        PopupWindow pw = new PopupWindow(shade, -1, -1, true);
+        button.setOnClickListener(v -> {
+            pw.dismiss();
+            if (!ready) openSettings("guest");
+        });
+        pw.setOnDismissListener(() -> {
+            popup = null;
+            if (from != null) from.requestFocus();
+        });
+        popup = pw;
+        pw.showAtLocation(getWindow().getDecorView(), Gravity.CENTER, 0, 0);
+        button.requestFocus();
+    }
+
+    private void addDetail(LinearLayout into, String label, String value) {
+        TextView l = text(10, "sans-serif-medium", 0xFF8E8E93);
+        l.setText(label);
+        l.setLetterSpacing(0.16f);
+        into.addView(l, llp(-2, -2, 0, dp(16), 0, 0));
+        TextView v = text(18, "sans-serif-medium", 0xFF111111);
+        v.setText(value);
+        into.addView(v, llp(-2, -2, 0, dp(3), 0, 0));
+    }
+
+    /** A frosted button with its symbol and name. */
+    private TextView pill(String label, String glyph) {
         TextView p = text(11, "sans-serif-medium", 0xE6FFFFFF);
-        p.setText(compact ? glyph : glyph + "  " + label);
-        if (compact) p.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16); // a lone symbol needs to be bigger to read
+        p.setText(glyph + "  " + label);
+        p.setSingleLine(true);
         p.setGravity(Gravity.CENTER);
-        p.setPadding(dp(14), 0, dp(14), 0);
+        p.setPadding(dp(12), 0, dp(12), 0);
         p.setFocusable(true);
         p.setId(View.generateViewId());
         GradientDrawable bg = new GradientDrawable();
@@ -549,10 +637,6 @@ public class MainActivity extends Activity {
         p.setOnFocusChangeListener((v, has) -> {
             bg.setColor(has ? 0xF2FFFFFF : 0x66000000);
             ((TextView) v).setTextColor(has ? 0xFF111111 : 0xE6FFFFFF);
-            if (compact) {
-                ((TextView) v).setText(has ? glyph + "  " + label : glyph);
-                ((TextView) v).setTextSize(TypedValue.COMPLEX_UNIT_SP, has ? 11 : 16);
-            }
             v.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
                     .setInterpolator(new OvershootInterpolator(2f)).setDuration(220).start();
             if (has) { lastFocusedId = v.getId(); scroll.smoothScrollTo(0, 0); fadeGlow(1f); }

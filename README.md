@@ -62,9 +62,14 @@ Undo everything with `tools/restore.sh <the same list>`.
 ## The launcher
 
 - Clock, greeting and date top-left. Frosted quick buttons top-right: **Inputs** (HDMI/AV/Live TV
-  dropdown; the remote's Menu key opens it too), **Wi-Fi** (shows the network name), **Sleep timer**
-  (Sony's, as if you pressed the remote's Sleep), **Picture** (Sony's picture settings), **Screensaver**
-  (Living Decor now) and **Settings**. Pick which show in Home settings > Quick buttons.
+  dropdown; the remote's Menu key opens it too), **Wi-Fi** (shows the network name), **Guest Wi-Fi**,
+  **Sleep timer** (Sony's, as if you pressed the remote's Sleep), **Picture** (Sony's picture
+  settings), **Screensaver** (Living Decor now) and **Settings**. Pick which show in Home settings >
+  Quick buttons.
+- **Guest Wi-Fi**: a card with a QR code guests scan with their phone camera to join your Wi-Fi,
+  plus the network name and password for anyone who'd rather type. Set the network in Home settings
+  > Guest Wi-Fi; it's kept only on the TV, never in the project. The QR code is made on the TV
+  (`QrCode.java`, no libraries).
 - **Home settings** (Settings button, or OK on the clock): a full-screen page for everything below:
   photos and day & night, weather location (search any town) and units, clock style, calendars,
   the fantasy scoreboard, quick buttons, Now playing, Smart idle, updates, and the TV's own settings.
