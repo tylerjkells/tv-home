@@ -48,7 +48,7 @@
          Empty turns it off.
          PC: tools/serve-update.py, which prints its address; Home settings > Updates can change it. -->
     <string name="update_github" translatable="false">https://github.com/tylerjkells/tv-home/releases/latest/download</string>
-    <string name="update_source" translatable="false">http://192.168.1.14:8765</string>
+    <string name="update_source" translatable="false">http://192.168.1.41:8765</string>
 
     <!-- Starting calendars for today's events, by the name Google Calendar shows (your main calendar is
          named after your email address). On the TV, Home settings > Calendar ticks calendars
