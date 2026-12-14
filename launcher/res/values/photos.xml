@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names for the wallpaper photos in Home settings ("file|name"). Credits: WALLPAPER-CREDITS.md. -->
+<resources>
+    <string-array name="photo_names" translatable="false">
+        <item>day-01.jpg|Lake Louise, Canada</item>
+        <item>day-02.jpg|Austnesfjorden, Lofoten</item>
+        <item>day-05.jpg|Spullersee, Austrian Alps</item>
+        <item>day-07.jpg|Stromboli, Italy</item>
+        <item>day-11.jpg|Eilean Donan Castle, Scotland</item>
+        <item>day-12.jpg|Dzükou Valley, India</item>
+        <item>golden-03.jpg|Baleia Franca coast, Brazil</item>
+        <item>golden-04.jpg|Lago do Cuniã at sunrise, Brazil</item>
+        <item>golden-06.jpg|Misty pond, Paczków, Poland</item>
+        <item>golden-08.jpg|Flatirons at sunrise, Colorado</item>
+        <item>golden-09.jpg|Manneporte at evening, Étretat</item>
+        <item>golden-10.jpg|Kjeungskjær Lighthouse, Norway</item>
+        <item>night-13.jpg|Aurora over Alaska</item>
+        <item>night-14.jpg|Perseid over Luhasoo bog, Estonia</item>
+        <item>night-15.jpg|Milky Way over the sea, Estonia</item>
+        <item>night-16.jpg|Jägersee at blue hour, Austria</item>
+        <item>night-17.jpg|Aurora at Abisko, Sweden</item>
+        <item>night-18.jpg|Lake Assale at twilight, Ethiopia</item>
+        <item>night-19.jpg|Stargazing under the Milky Way</item>
+        <item>night-20.jpg|Purple aurora, Estonia</item>
+        <item>night-21.jpg|Moonrise over Oia, Santorini</item>
+    </string-array>
+</resources>

@@ -1,0 +1,31 @@
+# Sony BRAVIA 4K AE2 (tunerless Google TV), Android 14, build UKN4.250422.001
+# Apply: tools/disable.sh examples/sony-bravia-ae2/debloat.txt   Undo: tools/restore.sh <same file>
+# Everything is DISABLED for user 0, never uninstalled.
+# Kept on purpose: Chromecast, AirPlay, smart speaker control, Google ambient screensaver, Living Decor,
+# Prime Video, Netflix, YouTube, inputs/picture/sound settings, voice remote, software updates.
+
+# Ads and tracking
+tv.samba.ssm                       # Samba TV: recognises what's on screen for ad targeting
+tv.samba.ssm.ui                    # Samba Privacy Manager
+com.sonyericsson.idd.agent         # "In Device Diagnostics": Sony usage telemetry
+com.sony.dtv.crashlogcollector     # crash log uploader
+
+# Sony promos on the home screen
+com.sony.dtv.promos                # "My BRAVIA" promotions banner
+com.sony.dtv.sonytab               # the "Sony" tab on the stock home screen
+com.sony.dtv.sonyselect            # Sony Select app promos
+com.sonypicturescore               # Sony Pictures Core (fills the Sony tab)
+
+# Remote access by Sony support
+com.sony.dtv.da.service            # Remote Support
+com.qterics.da.product             # Qterics Product Kit (Remote Support backend)
+
+# Store demo mode
+com.sony.dtv.multiscreendemo
+com.sony.dtv.demosupport
+
+# Google extras this household doesn't use
+com.google.android.feedback
+com.google.android.play.games
+com.google.android.youtube.tvmusic # YouTube Music
+com.google.android.videos          # Google TV movie store / library

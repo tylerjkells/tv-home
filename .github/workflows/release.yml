@@ -1,0 +1,59 @@
+# Every change to the launcher on main is built here and published as a GitHub release. The TV checks
+# releases/latest when you go to its home screen (and now and then while it sits idle), and installs a
+# newer build by itself. Builds are signed with the TV's own key, kept in the KEYSTORE_B64 secret.
+name: Build for the TV
+
+on:
+  push:
+    branches: [main]
+    paths: ["launcher/**", ".github/workflows/release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android build tools
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" "platforms;android-34" >/dev/null
+
+      - name: Signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::The KEYSTORE_B64 secret is missing"; exit 1; fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > launcher/debug.keystore
+
+      - name: Build
+        env:
+          TZ: America/New_York  # version names in the TV's time, like builds made on the PC
+        run: bash launcher/build-and-install.sh --build
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ github.event.head_commit.message || 'Rebuilt by hand' }}
+        run: |
+          name=$(python3 -c "import json; print(json.load(open('launcher/build/version.json'))['versionName'])")
+          gh release create "v$name" launcher/build/tvhome.apk launcher/build/version.json \
+            --title "$name" --notes "$NOTES" --latest
+          # Keep the newest 10 releases; the TV only ever needs the latest.
+          gh release list --limit 100 --json tagName --jq '.[10:][].tagName' |
+            xargs -r -n1 gh release delete --cleanup-tag --yes
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f launcher/debug.keystore

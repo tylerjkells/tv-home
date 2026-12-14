@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Launcher settings. Edit, then run launcher/build-and-install.sh.
+  Package names: tools/venv/bin/python -I tools/tv.py 'pm list packages'
+-->
+<resources>
+    <!-- Starting dock, left to right. Apps that aren't installed are skipped. On the TV, long-press OK
+         on an app to add, move or remove dock apps; that arrangement is kept until this list changes. -->
+    <string-array name="dock_apps">
+        <item>com.stremio.one</item>
+        <item>com.google.android.youtube.tv</item>
+        <item>com.netflix.ninja</item>
+        <item>com.disney.disneyplus</item>
+        <item>com.hulu.livingroomplus</item>
+        <item>com.wbd.stream</item>
+    </string-array>
+
+    <!-- Never shown as tiles: system helpers, and the Live TV app (it's in the Inputs menu). -->
+    <string-array name="hidden_apps">
+        <item>com.sony.dtv.tvlin</item>
+        <item>com.sony.dtv.ecodashboard</item>
+        <item>com.sony.dtv.notificationcenter</item>
+        <item>com.sony.dtv.calibrationmonitor</item>
+        <item>com.sony.dtv.smarthelp</item>
+        <item>com.sony.dtv.timers</item>
+        <item>com.android.tv.settings</item>
+    </string-array>
+
+    <!-- The TV's Live TV / tuner app, listed last in the Inputs menu. Empty to leave it out.
+         Common ones: com.tcl.tv (TCL), com.mediatek.wwtv.tvcenter (Xiaomi, many MediaTek sets),
+         com.google.android.tv (Google Live Channels), com.sony.dtv.tvx (older Sony),
+         com.sony.dtv.tvlin (Sony Google TV). -->
+    <string name="live_tv_package" translatable="false">com.sony.dtv.tvlin</string>
+
+    <!-- The manufacturer's own source picker, used if switching to an input directly fails. -->
+    <string name="input_picker_package" translatable="false">com.sony.dtv.tvlin</string>
+
+    <!-- Weather under the date, from Open-Meteo (free, no account). Empty latitude turns it off.
+         Glassboro, NJ. -->
+    <string name="weather_latitude" translatable="false">39.7029</string>
+    <string name="weather_longitude" translatable="false">-75.1118</string>
+    <bool name="weather_fahrenheit">true</bool>
+    <!-- The place's name in settings. Home settings > Weather > Location can search for another. -->
+    <string name="weather_place" translatable="false">Glassboro, NJ</string>
+
+    <!-- Updates on the TV. The TV checks both and installs whichever build is newer:
+         GitHub: the releases .github/workflows/release.yml makes from main (your fork's, if you fork this).
+         Empty turns it off.
+         PC: tools/serve-update.py, which prints its address; Home settings > Updates can change it. -->
+    <string name="update_github" translatable="false">https://github.com/tylerjkells/tv-home/releases/latest/download</string>
+    <string name="update_source" translatable="false">http://192.168.1.14:8765</string>
+
+    <!-- Starting calendars for today's events, by the name Google Calendar shows (your main calendar is
+         named after your email address). On the TV, Home settings > Calendar ticks calendars
+         instead; that choice is kept until this list changes. -->
+    <string-array name="calendars"></string-array>
+
+    <!-- Fantasy scoreboard over other apps: your Sleeper username (not a password; Sleeper's public API
+         finds your leagues from it). Empty turns the feature off. Mode and display options are in the
+         clock menu on the TV. -->
+    <string name="sleeper_username" translatable="false">tylrklls</string>
+
+    <!-- Tiles per row in the grid. -->
+    <integer name="columns">5</integer>
+</resources>

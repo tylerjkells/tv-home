@@ -1,0 +1,9 @@
+# ESPN private-league login for the fantasy scoreboard. Copy this file to "espn.local" (same folder)
+# and fill in the two cookie values; espn.local is git-ignored and only ever goes into the app on your TV.
+#
+# Where to find them: sign in at fantasy.espn.com in Chrome, press F12, open Application > Cookies >
+# https://fantasy.espn.com, and copy the Value column of these two rows. They last about a year.
+# The league ID is the number after leagueId= in your league's web address.
+ESPN_LEAGUE_ID=
+ESPN_S2=
+ESPN_SWID=
