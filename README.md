@@ -49,12 +49,14 @@ Undo everything with `tools/restore.sh <the same list>`.
 | Path | What it is |
 |---|---|
 | [PROMPT.md](PROMPT.md) | The prompt for Claude Code / any coding agent |
-| [launcher/](launcher/) | The home screen. 4.7 MB including the wallpapers; plain Android; network use is the weather, the fantasy scoreboard and updates from your own PC |
+| [launcher/](launcher/) | The home screen. 4.7 MB including the wallpapers; plain Android; network use is the weather, the fantasy scoreboard and update checks (GitHub, your PC) |
 | [launcher/res/values/config.xml](launcher/res/values/config.xml) | Dock apps, hidden apps, Live TV app, grid columns |
 | [tools/tv.py](tools/tv.py) | Pure-Python ADB client: shell, batch, screenshots, chunked APK push |
 | [tools/find-tv.sh](tools/find-tv.sh) | Finds Android TVs on your Wi-Fi |
 | [tools/type.sh](tools/type.sh) | Type into the TV's on-screen keyboard from your laptop (`tools/type.sh` alone prompts hidden, for passwords) |
 | [tools/disable.sh](tools/disable.sh), [tools/restore.sh](tools/restore.sh) | Apply / undo a debloat list |
+| [tools/serve-update.py](tools/serve-update.py) | Shares a PC build with the TV, which installs it itself |
+| [.github/workflows/release.yml](.github/workflows/release.yml) | Builds each change to `main` into a release the TV installs itself |
 | [examples/](examples/) | Debloat lists per TV model |
 
 ## The launcher
@@ -94,20 +96,31 @@ Undo everything with `tools/restore.sh <the same list>`.
   `--ez test_idle true` starts Smart idle).
 - Deterministic D-pad focus, remembers the last tile, picks up newly installed apps on return.
 
-**Updates on the TV, no ADB:** after the first ADB install, build on the PC and share it, then let
-the TV install it (over Ethernet or Wi-Fi):
+**Updates on the TV, no ADB:** after the first ADB install, the TV updates itself, with no prompt
+(Android 12+ lets an app update itself silently). It checks two places and installs whichever build
+is newer: when you go to the home screen (at most once a minute), and every half hour while it sits
+untouched. The home restarts and says "Home screen updated". Only builds signed with the TV's key
+install over the app.
 
-```bash
-launcher/build-and-install.sh --build
-tools/venv/Scripts/python -I tools/serve-update.py    # bin/python on macOS; Ctrl+C when done
-```
+- **From GitHub, so you can change it from anywhere:** every push to `main` that touches `launcher/`
+  is built by [.github/workflows/release.yml](.github/workflows/release.yml) and published as a
+  release; the TV reads `releases/latest` (`update_github` in config.xml). Edit from your phone with
+  Claude Code on the web, merge to `main`, and the TV has it a few minutes later. Builds are signed
+  with the TV's key from the `KEYSTORE_B64` repository secret. Using your own fork: point
+  `update_github` at it and add the secret once (`base64 -w0 launcher/debug.keystore | gh secret set
+  KEYSTORE_B64`); the build refuses to sign with any other key.
+- **From your PC, without pushing:** build and share it, then press Home on the TV:
 
-Then press Home on the remote. The TV finds the new build and installs it itself, with no prompt
-(Android 12+ lets an app update itself silently). The home restarts and says "Home screen updated".
-The server window shows each step, ending with "checked in, running version <new>". Rebuilding while
-it runs is fine. Turn off Home settings > Updates > Install automatically to get an Update button
-instead. Only builds signed with the same key install over the app. Set the PC's address in
-config.xml or Home settings > Updates.
+  ```bash
+  launcher/build-and-install.sh --build
+  tools/venv/Scripts/python -I tools/serve-update.py    # bin/python on macOS; Ctrl+C when done
+  ```
+
+  The server window shows each step, ending with "checked in, running version <new>". Rebuilding
+  while it runs is fine. Set the PC's address in config.xml or Home settings > Updates > Your PC.
+
+Turn off Home settings > Updates > Install automatically to get an Update button instead. Changes
+that need a new Android permission still need one ADB install.
 
 Change the dock on the TV: long-press OK on any app for **Add to dock**, **Move** (Left/Right, then
 OK), **Remove from dock** or **App info**. The arrangement is saved on the TV and survives updates.
